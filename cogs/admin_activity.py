@@ -50,7 +50,7 @@ class AdminActivity(
 
         for member in missing:
             user_id = UserId(member.id)
-            match await fetch_author_stats(self.bot.http_session, guild_id, user_id):
+            match await fetch_author_stats(self.bot.http, guild_id, user_id):
                 case Ok((_, ts)):
                     resolved_epoch: int | None = None
                     if ts:

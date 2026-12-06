@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 import logging
 from typing import TYPE_CHECKING, Final, Literal
 
@@ -36,7 +36,7 @@ class DurationTransformer(app_commands.Transformer):
         self,
         _interaction: GuildInteraction,
         value: str,
-    ) -> datetime.timedelta:
+    ) -> dt.timedelta:
         """Do the conversion."""
         value = value.lower().strip()
         unit = value[-1]
@@ -48,10 +48,10 @@ class DurationTransformer(app_commands.Transformer):
 
         try:
             time_value = int(value[:-1])
-            delta = datetime.timedelta(**{TIME_UNITS[unit]: time_value})
+            delta = dt.timedelta(**{TIME_UNITS[unit]: time_value})
 
             # Add Discord's 28-day timeout limit check directly in the transformer
-            if delta > datetime.timedelta(days=28):
+            if delta > dt.timedelta(days=28):
                 msg = "Duration cannot exceed 28 days."
                 raise app_commands.AppCommandError(msg)
 
@@ -276,7 +276,7 @@ class Moderate(
         self,
         interaction: GuildInteraction,
         member: discord.Member,
-        duration: app_commands.Transform[datetime.timedelta, DurationTransformer],
+        duration: app_commands.Transform[dt.timedelta, DurationTransformer],
         reason: str | None = None,
         notify_member: bool = True,
     ) -> None:

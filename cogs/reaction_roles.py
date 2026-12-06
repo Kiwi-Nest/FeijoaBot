@@ -450,8 +450,10 @@ class ReactionRoles(commands.Cog):
         """Format the analysis results into a list of strings for a report."""
         if not analysis:
             return [
-                "⚠️ This message is **not a valid reaction role message**.\n"
-                "(Reason: The message author does not have `Manage Roles` permissions).",
+                (
+                    "⚠️ This message is **not a valid reaction role message**.\n"
+                    "(Reason: The message author does not have `Manage Roles` permissions)."
+                ),
             ]
 
         report_lines: list[str] = []

@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 import discord
 from discord.ext import commands
+from discord.ext.commands import CooldownMapping
 
 from modules.discord_search import fetch_author_stats
 from modules.dtypes import GuildId, InviterId, RoleId, UserId
@@ -17,6 +18,11 @@ if TYPE_CHECKING:
     from modules.InvitesDB import InvitesDB
 
 log = logging.getLogger(__name__)
+
+# A mass prune fires one leave event per kicked member. The message search behind
+# each stats lookup is far slower than the events arrive, so shed the burst instead
+# of queueing hundreds of searches; normal departures are unaffected.
+_LEAVE_STATS_COOLDOWN: CooldownMapping[discord.Member] = CooldownMapping.from_cooldown(3, 10.0, lambda m: m.guild.id)
 
 
 class JoinLeaveLogCog(commands.Cog):
@@ -83,7 +89,7 @@ class JoinLeaveLogCog(commands.Cog):
         except discord.HTTPException:
             log.exception("Failed to send message to join/leave log channel")
 
-    async def _autovalidate_member(  # noqa: PLR0912 - Security validation requires multiple indicator checks
+    async def _autovalidate_member(
         self,
         verified_role_id: RoleId,
         member: discord.Member,
@@ -236,7 +242,7 @@ class JoinLeaveLogCog(commands.Cog):
         # Bots do not get auto-verified by this system, but we log them immediately.
         if member.bot:
             await self._handle_join_logging(member, inviter_id=None, verified_role=None)
-        elif "megaseller" in member.name:
+        elif "megaseller" in member.name or "megalinks" in member.name:
             await member.ban(reason="Spam account.")
 
     @commands.Cog.listener()
@@ -315,13 +321,14 @@ class JoinLeaveLogCog(commands.Cog):
             except Exception:
                 log.exception("Failed to get inviter from DB for leave log")
 
-            stats = await fetch_author_stats(self.bot.http_session, GuildId(member.guild.id), UserId(member.id))
-            match stats:
-                case Ok((count, ts)):
-                    last = f" - last seen {discord.utils.format_dt(datetime.fromisoformat(ts), 'R')}" if ts else ""
-                    description.append(f"**Messages:** {count:,}{last}")
-                case Err(e):
-                    log.warning("Failed to fetch author stats for leave log: %s", e)
+            if _LEAVE_STATS_COOLDOWN.update_rate_limit(member) is None:
+                stats = await fetch_author_stats(self.bot.http, GuildId(member.guild.id), UserId(member.id))
+                match stats:
+                    case Ok((count, ts)):
+                        last = f" - last seen {discord.utils.format_dt(datetime.fromisoformat(ts), 'R')}" if ts else ""
+                        description.append(f"**Messages:** {count:,}{last}")
+                    case Err(e):
+                        log.warning("Failed to fetch author stats for leave log: %s", e)
 
         await self._log_event(member, title, color, description)
 

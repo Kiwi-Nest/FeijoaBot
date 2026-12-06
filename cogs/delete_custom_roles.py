@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 import logging
 from typing import TYPE_CHECKING
 
@@ -51,7 +51,7 @@ class RolePrunerCog(commands.Cog):
                 )
                 continue
 
-            cutoff_date = discord.utils.utcnow() - datetime.timedelta(days=custom_role_prune_days)
+            cutoff_date = discord.utils.utcnow() - dt.timedelta(days=custom_role_prune_days)
 
             # Find all roles that meet the pruning criteria
             roles_to_prune = [

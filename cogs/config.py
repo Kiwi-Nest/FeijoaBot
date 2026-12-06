@@ -312,7 +312,7 @@ async def _timezone_autocomplete(_interaction: discord.Interaction, current: str
     return [app_commands.Choice(name=z, value=z) for z in matches]
 
 
-def get_suggestions(guild: discord.Guild) -> dict[str, int | None]:  # noqa: PLR0912
+def get_suggestions(guild: discord.Guild) -> dict[str, int | None]:
     suggestions: dict[str, int | None] = {
         "mod_log_channel_id": None,
         "join_leave_log_channel_id": None,

@@ -16,7 +16,7 @@ Responsibility of guild owner to moderate abuse.
 from __future__ import annotations  # Defer type annotation evaluation
 
 import asyncio
-import datetime
+import datetime as dt
 import logging
 import math
 from typing import TYPE_CHECKING, Any, Final, Literal
@@ -57,14 +57,14 @@ ALLOWED_STOCKS: Final[set[Ticker]] = {
 CACHE_TTL: Final[int] = 300  # 5 minutes
 
 
-def _parse_api_time(time_str: str | None) -> datetime.timedelta | None:
+def _parse_api_time(time_str: str | None) -> dt.timedelta | None:
     """Parse 'HH:MM:SS' duration string into a timedelta."""
     if not time_str or time_str == "00:00:00":
         return None
 
     try:
-        t = datetime.time.fromisoformat(time_str)
-        return datetime.timedelta(hours=t.hour, minutes=t.minute, seconds=t.second)
+        t = dt.time.fromisoformat(time_str)
+        return dt.timedelta(hours=t.hour, minutes=t.minute, seconds=t.second)
     except ValueError, TypeError:
         # This catches format mismatches or non-integer parts
         log.warning("Could not parse API time string: %s", time_str)
@@ -82,14 +82,14 @@ class PriceCache:
         self._lock = asyncio.Lock()  # Protects against simultaneous refreshes
         # Store prices as Decimals
         self._prices: dict[Ticker, float] = {}
-        self._timestamps: dict[Ticker, datetime.datetime] = {}
+        self._timestamps: dict[Ticker, dt.datetime] = {}
 
         # Refresh with an "intelligent TTL"
-        self._next_check_time = datetime.datetime.min.replace(tzinfo=datetime.UTC)
+        self._next_check_time = dt.datetime.min.replace(tzinfo=dt.UTC)
 
         # Caches the *actual* market state from the API
         self._market_state: dict[str, Any] | None = None
-        self._next_market_open: datetime.datetime | None = None
+        self._next_market_open: dt.datetime | None = None
 
     def is_us_market_open(self) -> bool:
         """Check the *cached* market state. This is a synchronous, 0-cost check of the last known state."""
@@ -97,13 +97,13 @@ class PriceCache:
             return False  # Default to closed if we've never checked
         return self._market_state.get("is_market_open", False)
 
-    async def get_fresh_prices(self) -> dict[Ticker, float]:  # noqa: PLR0912 PLR0915
+    async def get_fresh_prices(self) -> dict[Ticker, float]:
         """Return a dictionary of fresh prices.
 
         Refreshing from the API *only* if the intelligent TTL has expired.
         """
         async with self._lock:
-            now_utc = datetime.datetime.now(datetime.UTC)
+            now_utc = dt.datetime.now(dt.UTC)
             is_empty = not self._prices
 
             # 1. Fast Path: Serve cache if our intelligent TTL hasn't expired
@@ -127,7 +127,7 @@ class PriceCache:
                 # API call failed.
                 log.error("Failed to fetch market state. Cannot refresh prices.")
                 # Set a short retry window
-                self._next_check_time = now_utc + datetime.timedelta(minutes=1)
+                self._next_check_time = now_utc + dt.timedelta(minutes=1)
                 if is_empty:
                     msg = "Failed to fetch initial market state. Bot cannot get prices."
                     raise ConnectionError(msg)
@@ -148,7 +148,7 @@ class PriceCache:
                 # API Call 2: Batch Prices (Uses 7 API credits)
                 try:
                     price_map = await self.api_client.get_batch_prices(ALLOWED_STOCKS)
-                    update_time = datetime.datetime.now(datetime.UTC)
+                    update_time = dt.datetime.now(dt.UTC)
 
                     for ticker, price_float in price_map.items():
                         if price_float is not None:
@@ -157,14 +157,14 @@ class PriceCache:
                     log.info("Full batch refresh complete.")
 
                     # Set the standard 5-minute TTL
-                    self._next_check_time = update_time + datetime.timedelta(
+                    self._next_check_time = update_time + dt.timedelta(
                         seconds=CACHE_TTL,
                     )
 
                 except (AioTwelveDataError, AioTwelveDataRequestError) as e:
                     log.exception("Batch refresh API error")
                     # Set a short retry window
-                    self._next_check_time = now_utc + datetime.timedelta(minutes=1)
+                    self._next_check_time = now_utc + dt.timedelta(minutes=1)
                     if is_empty:
                         msg = "Could not refresh prices. The data provider may be unavailable."
                         raise ConnectionError(msg) from e
@@ -184,7 +184,7 @@ class PriceCache:
                         price_map = await self.api_client.get_batch_prices(
                             ALLOWED_STOCKS,
                         )
-                        update_time = datetime.datetime.now(datetime.UTC)
+                        update_time = dt.datetime.now(dt.UTC)
                         for ticker, price_float in price_map.items():
                             if price_float is not None:
                                 self._prices[ticker.upper()] = price_float
@@ -194,7 +194,7 @@ class PriceCache:
                             "Failed to get *initial* prices while market closed.",
                         )
                         # Set a short retry and return empty dict
-                        self._next_check_time = now_utc + datetime.timedelta(minutes=1)
+                        self._next_check_time = now_utc + dt.timedelta(minutes=1)
                         return self._prices  # Returns empty {}
 
                 # Now, set the "intelligent TTL"
@@ -203,7 +203,7 @@ class PriceCache:
 
                 if time_to_open_delta:
                     # We have a valid time! Schedule the next check.
-                    buffer = datetime.timedelta(seconds=15)
+                    buffer = dt.timedelta(seconds=15)
 
                     # Store the *actual* open time
                     actual_open_time = now_utc + time_to_open_delta
@@ -221,7 +221,7 @@ class PriceCache:
                     log.warning(
                         "No 'time_to_open' provided. Falling back to 1-hour poll.",
                     )
-                    self._next_check_time = now_utc + datetime.timedelta(hours=1)
+                    self._next_check_time = now_utc + dt.timedelta(hours=1)
 
             # 4. Always return the current cache state
             return self._prices
@@ -229,7 +229,7 @@ class PriceCache:
     def get_cached_price(
         self,
         ticker: Ticker,
-    ) -> tuple[float, datetime.datetime] | tuple[None, None]:
+    ) -> tuple[float, dt.datetime] | tuple[None, None]:
         """Get a single price and its timestamp directly from the cache."""
         price = self._prices.get(ticker)
         timestamp = self._timestamps.get(ticker)
@@ -239,7 +239,7 @@ class PriceCache:
             return price, timestamp
         return None, None
 
-    def get_next_market_open_time(self) -> datetime.datetime | None:
+    def get_next_market_open_time(self) -> dt.datetime | None:
         """Get the cached next market open time, if available."""
         return self._next_market_open
 
@@ -359,7 +359,7 @@ class TradingLogic:
         trade_type: Literal["BUY", "SHORT"],  # Literal for specific string values
         dollar_amount: PositiveInt,
         leverage: PositiveInt,
-    ) -> tuple[float, int, str, datetime.datetime, bool, int]:
+    ) -> tuple[float, int, str, dt.datetime, bool, int]:
         """Open a new long or short position (a new 'lot').
 
         This is a 'lossless' open, where the user's bank is debited

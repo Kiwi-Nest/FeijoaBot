@@ -13,7 +13,7 @@ from modules.dtypes import ChannelId, GuildId, MessageId
 from modules.result import Ok
 
 if TYPE_CHECKING:
-    import aiohttp
+    from discord.http import HTTPClient
 
     from modules.BotCore import BotCore
 
@@ -60,7 +60,7 @@ async def count_range(
     guild: discord.Guild,
     lo_id: MessageId,
     hi_id: MessageId,
-    http_session: aiohttp.ClientSession,
+    http: HTTPClient,
 ) -> RangeCount:
     """Count exact messages in range using Discord search API.
 
@@ -71,7 +71,7 @@ async def count_range(
     )
 
     result = await count_messages_in_range(
-        http_session,
+        http,
         GuildId(guild.id),
         ChannelId(channel.id),
         MessageId(lo_id - 1),
@@ -344,7 +344,7 @@ class DeleteRangeModal(discord.ui.Modal, title="Delete Range"):
             interaction.guild,
             lo_id,
             hi_id,
-            self.cog.bot.http_session,
+            self.cog.bot.http,
         )
         view = ConfirmRangeView(self.cog, interaction.user, lo_id, hi_id, channel, range_count, msg_a, msg_b)
 

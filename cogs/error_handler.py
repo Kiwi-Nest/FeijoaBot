@@ -57,7 +57,7 @@ class ErrorHandler(commands.Cog):
             await ctx.send(f"❌ {error}")
             return
 
-        logger.exception("Unhandled command error in '%s'", ctx.command, exc_info=original_error)
+        logger.error("Unhandled command error in '%s'", ctx.command, exc_info=original_error)
         await ctx.send("An unexpected error occurred.")
 
     async def on_tree_error(self, interaction: Interaction, error: app_errors.AppCommandError) -> None:
@@ -82,7 +82,7 @@ class ErrorHandler(commands.Cog):
             await self._send_interaction(interaction, f"❌ {error}")
             return
 
-        logger.exception(
+        logger.error(
             "Unexpected error in app command '%s'",
             interaction.command.name if interaction.command else "Unknown",
             exc_info=error,

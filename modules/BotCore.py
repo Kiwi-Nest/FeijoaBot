@@ -242,7 +242,7 @@ class BotCore(commands.Bot):
         **kwargs: object,
     ) -> None:
         """Log unhandled exceptions."""
-        log.exception(
+        log.error(
             "Unhandled exception in %s",
             event_method,
             extra={"*args": args, "**kwargs": kwargs},

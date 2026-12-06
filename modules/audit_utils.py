@@ -8,7 +8,7 @@ to the calling cog.
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 from collections import defaultdict
 from dataclasses import dataclass
 from operator import attrgetter
@@ -199,7 +199,7 @@ async def check_invites(guild: discord.Guild) -> AuditResult:
     """
     try:
         invites = await guild.invites()
-        cutoff = discord.utils.utcnow() - datetime.timedelta(hours=24)
+        cutoff = discord.utils.utcnow() - dt.timedelta(hours=24)
         infinite = [i for i in invites if i.max_age == 0 and i.max_uses == 0 and (i.created_at is None or i.created_at < cutoff)]
         if not infinite:
             return []
@@ -569,7 +569,7 @@ def check_bot_permissions(guild: discord.Guild) -> AuditResult:
     return results
 
 
-def check_risky_overwrites(guild: discord.Guild, config: GuildConfig) -> AuditResult:  # noqa: PLR0912
+def check_risky_overwrites(guild: discord.Guild, config: GuildConfig) -> AuditResult:
     """Scan all channels for dangerous permission overwrites.
 
     Args:

@@ -1,5 +1,5 @@
 import asyncio
-import datetime
+import datetime as dt
 import logging
 import random
 from typing import TYPE_CHECKING
@@ -21,9 +21,9 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 # Constants
-BUMP_REMINDER_DELAY = datetime.timedelta(hours=2)
-BACKUP_REMINDER_DELAY = datetime.timedelta(minutes=10)
-DISBOARD_COOLDOWN = datetime.timedelta(minutes=30)
+BUMP_REMINDER_DELAY = dt.timedelta(hours=2)
+BACKUP_REMINDER_DELAY = dt.timedelta(minutes=10)
+DISBOARD_COOLDOWN = dt.timedelta(minutes=30)
 
 
 class BumpHandlerCog(commands.Cog):
@@ -44,7 +44,7 @@ class BumpHandlerCog(commands.Cog):
         self.ledger_db = ledger_db
         self.reminder_tasks: dict[GuildId, asyncio.Task | None] = {}
         self.disboard_bot_id = disboard_bot_id
-        self.recent_bumpers: dict[UserId, datetime.datetime] = {}
+        self.recent_bumpers: dict[UserId, dt.datetime] = {}
 
     @commands.Cog.listener()
     async def on_ready(self) -> None:

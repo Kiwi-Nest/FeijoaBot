@@ -354,7 +354,7 @@ class GameAdmin(
             # These are "safe" errors to show the user
             await interaction.followup.send(f"⚠️ {original}", ephemeral=True)
         elif isinstance(original, CommandExecutionError):
-            log.exception(
+            log.error(
                 "A server script failed for '%s': %s",
                 interaction.command.name,
                 {original.stderr},
@@ -364,7 +364,7 @@ class GameAdmin(
                 ephemeral=True,
             )
         else:
-            log.exception("An unexpected error occurred in a game admin command.")
+            log.error("An unexpected error occurred in a game admin command.")
             await interaction.followup.send("❌ An unexpected error occurred.", ephemeral=True)
 
 

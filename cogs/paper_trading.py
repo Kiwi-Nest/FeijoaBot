@@ -81,7 +81,7 @@ class PaperTradingCog(GuildOnlyHybridCog):
         ):
             await target.send(f"❌ Error: {error}", ephemeral=ephemeral)
         else:  # Catch unexpected errors
-            log.exception("Unexpected error during trading operation: %s", error)
+            log.error("Unexpected error during trading operation: %s", error)
             await target.send(
                 "🆘 An unexpected internal error occurred. Please try again later.",
                 ephemeral=ephemeral,

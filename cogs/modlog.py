@@ -1,5 +1,5 @@
 import asyncio
-import datetime
+import datetime as dt
 import logging
 from typing import TYPE_CHECKING
 
@@ -121,7 +121,7 @@ class ModLogCog(commands.Cog):
         """Wait and fetch the moderator and reason from the audit log."""
         await asyncio.sleep(3)  # Wait for the audit log to populate
         THRESHOLD = 10
-        after = discord.utils.utcnow() - datetime.timedelta(seconds=THRESHOLD)
+        after = discord.utils.utcnow() - dt.timedelta(seconds=THRESHOLD)
         try:
             async for entry in guild.audit_logs(action=action, after=after):
                 # Check if the entry is recent
@@ -331,7 +331,7 @@ class ModLogCog(commands.Cog):
         """
         # 1. Check Cooldown (if warning_type is provided)
         if warning_type:
-            now = datetime.datetime.now(datetime.UTC).timestamp()
+            now = dt.datetime.now(dt.UTC).timestamp()
             cooldown_key = f"{guild_id}:{warning_type}"
             last_alert_time = self._alert_cooldowns.get(cooldown_key)
 

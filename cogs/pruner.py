@@ -34,7 +34,7 @@ class PrunerCog(commands.Cog):
         self.prune_loop.cancel()
 
     @tasks.loop(hours=1)
-    async def prune_loop(self) -> None:  # noqa: PLR0912
+    async def prune_loop(self) -> None:
         """Check for and prune inactive members."""
         # Add this check
         leveling_cog = self.bot.get_cog("LevelingCog")

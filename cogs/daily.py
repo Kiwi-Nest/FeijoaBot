@@ -4,7 +4,7 @@ Uses ephemeral messages to reduce channel spam.
 """
 
 import asyncio
-import datetime
+import datetime as dt
 import logging
 import random
 import time
@@ -180,7 +180,7 @@ class Daily(GuildOnlyHybridCog):
         self.daily_timezone = daily_timezone
 
         # Create the task loop dynamically with the configured timezone
-        loop_time = datetime.time(0, 0, tzinfo=daily_timezone)
+        loop_time = dt.time(0, 0, tzinfo=daily_timezone)
         self.daily_management_task = tasks.loop(time=loop_time)(self._daily_management_task_impl)
         self.daily_management_task.before_loop(self._before_daily_management_task)
         self.daily_management_task.start()

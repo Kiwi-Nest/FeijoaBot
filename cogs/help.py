@@ -21,7 +21,7 @@ class Help(commands.Cog):
         self.bot = bot
         self.command_list = {}
 
-    async def refresh_command_list(self) -> None:  # noqa: PLR0912 - Command fetching requires multiple type checks and error handling
+    async def refresh_command_list(self) -> None:
         log.info("Command list is being refreshed...")
 
         local_command_list = self.bot.tree.get_commands()
@@ -118,8 +118,10 @@ class Help(commands.Cog):
                         f"Command: `{requested_cmd.name}`",
                         f"Description: `{requested_cmd.description}`",
                         f"Is Staff-Only: `{requested_cmd.is_staff()}`",
-                        f"[Required Permissions](<https://discord.com/developers/docs/topics/permissions>): "
-                        f"`{requested_cmd.permissions}`",
+                        (
+                            f"[Required Permissions](<https://discord.com/developers/docs/topics/permissions>): "
+                            f"`{requested_cmd.permissions}`"
+                        ),
                     ],
                 ),
             )
